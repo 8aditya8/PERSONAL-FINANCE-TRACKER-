@@ -1,0 +1,201 @@
+{% extends "finance/base.html" %}
+{% block title %}Dashboard - FinTracker{% endblock title %}
+{% block content %}
+<style>
+  .stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 24px;
+    color: white;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+  }
+  
+  .stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 50px rgba(102, 126, 234, 0.4);
+  }
+  
+  .stats-card.income {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+  
+  .stats-card.expense {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  }
+  
+  .stats-card.savings {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  }
+  
+  .stats-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+  
+  .stats-label {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+  }
+  
+  .stats-value {
+    font-size: 32px;
+    font-weight: 700;
+  }
+  
+  .goals-container {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    margin-top: 30px;
+  }
+  
+  .goal-item {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+    border-left: 5px solid #667eea;
+  }
+  
+  .goal-item:hover {
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+  }
+  
+  .goal-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 8px;
+  }
+  
+  .goal-details {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 12px;
+    color: #6b7280;
+    font-size: 14px;
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+  
+  .action-button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 20px;
+  }
+  
+  .action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+  }
+  
+  .welcome-header {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    text-align: center;
+  }
+  
+  .welcome-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  
+  .welcome-header .subtitle {
+    color: #6b7280;
+    font-size: 16px;
+  }
+</style>
+
+<div class="welcome-header">
+  <h1>Welcome Back, <span class="text-purple-600">{{ request.user|capfirst }}</span>! 👋</h1>
+  <p class="subtitle">Here's your financial overview</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+  <div class="stats-card income">
+    <div class="stats-icon"><i class="fas fa-arrow-up"></i></div>
+    <div class="stats-label">Total Income</div>
+    <div class="stats-value">₹{{ total_income|floatformat:2 }}</div>
+  </div>
+  
+  <div class="stats-card expense">
+    <div class="stats-icon"><i class="fas fa-arrow-down"></i></div>
+    <div class="stats-label">Total Expenses</div>
+    <div class="stats-value">₹{{ total_expense|floatformat:2 }}</div>
+  </div>
+  
+  <div class="stats-card savings">
+    <div class="stats-icon"><i class="fas fa-wallet"></i></div>
+    <div class="stats-label">Net Savings</div>
+    <div class="stats-value">₹{{ net_savings|floatformat:2 }}</div>
+  </div>
+</div>
+
+<div class="goals-container">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800">
+    <i class="fas fa-bullseye text-purple-600 mr-2"></i>Your Goals
+  </h2>
+  
+  {% if goal_progress %}
+    {% for item in goal_progress %}
+      <div class="goal-item">
+        <div class="goal-name">{{ item.goal.name }}</div>
+        <div class="goal-details">
+          <span><i class="fas fa-target text-purple-600 mr-1"></i>Target: ₹{{ item.goal.target_amount|floatformat:2 }}</span>
+          <span><i class="fas fa-calendar text-purple-600 mr-1"></i>Deadline: {{ item.goal.deadline|date:"M d, Y" }}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: {{ item.progress|floatformat:0 }}%"></div>
+        </div>
+        <div class="text-right mt-2 text-sm font-semibold text-gray-700">
+          {{ item.progress|floatformat:1 }}% Complete
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="text-center py-8 text-gray-500">
+      <i class="fas fa-inbox text-4xl mb-4 opacity-50"></i>
+      <p>No goals yet. Create one to get started!</p>
+    </div>
+  {% endif %}
+  
+  <a href="{% url 'goal_add' %}" class="action-button">
+    <i class="fas fa-plus mr-2"></i>Add New Goal
+  </a>
+</div>
+{% endblock content %}

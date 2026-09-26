@@ -1,0 +1,11 @@
+<!-- Add this in your navbar section -->
+<div class="navbar-nav ms-auto">
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger fw-bold ms-2" style="background-color: #dc3545; border: 2px solid #c82333;">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </button>
+    </form>
+  {% endif %}
+</div>

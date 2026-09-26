@@ -1,0 +1,101 @@
+{% if request.GET.modal %}
+<!-- Modal Content Only -->
+<p style="color: #6b7280; margin-bottom: 24px;"><i class="fas fa-info-circle mr-2"></i>Record your income or expense</p>
+<form method="post" action="{% url 'transaction_add' %}">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="title" class="form-label"><i class="fas fa-heading"></i> Title</label>
+    <input type="text" name="title" id="title" maxlength="100" required class="form-input" placeholder="e.g., Salary, Rent, Groceries">
+    {% if form.title.errors %}{% for error in form.title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}{% endif %}
+  </div>
+  <div class="form-group">
+    <label for="amount" class="form-label"><i class="fas fa-coins"></i> Amount</label>
+    <input type="number" name="amount" id="amount" step="0.01" min="0.01" required class="form-input" placeholder="Enter amount (e.g., 100.50)">
+    {% if form.amount.errors %}{% for error in form.amount.errors %}<p class="form-error">{{ error }}</p>{% endfor %}{% endif %}
+  </div>
+  <div class="form-group">
+    <label for="transaction_type" class="form-label"><i class="fas fa-list"></i> Type</label>
+    <select name="transaction_type" id="transaction_type" required class="form-select">
+      <option value="" disabled selected>Select transaction type</option>
+      <option value="Income">📈 Income</option>
+      <option value="Expense">📉 Expense</option>
+    </select>
+    {% if form.transaction_type.errors %}{% for error in form.transaction_type.errors %}<p class="form-error">{{ error }}</p>{% endfor %}{% endif %}
+  </div>
+  <div class="form-group">
+    <label for="date" class="form-label"><i class="fas fa-calendar"></i> Date</label>
+    <input type="date" name="date" id="date" required max="{% now 'Y-m-d' %}" class="form-input">
+    {% if form.date.errors %}{% for error in form.date.errors %}<p class="form-error">{{ error }}</p>{% endfor %}{% endif %}
+  </div>
+  <div class="form-group">
+    <label for="category" class="form-label"><i class="fas fa-tag"></i> Category</label>
+    <input type="text" name="category" id="category" maxlength="50" required class="form-input" placeholder="e.g., Food, Rent, Transport">
+    {% if form.category.errors %}{% for error in form.category.errors %}<p class="form-error">{{ error }}</p>{% endfor %}{% endif %}
+  </div>
+  <button type="submit" class="submit-btn"><i class="fas fa-plus mr-2"></i>Add Transaction</button>
+</form>
+
+<style>
+  .form-select { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: all 0.3s ease; font-family: inherit; }
+  .form-select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+  .form-group { margin-bottom: 24px; }
+  .form-label { display: block; font-weight: 600; color: #1f2937; margin-bottom: 8px; font-size: 14px; }
+  .form-input { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: all 0.3s ease; font-family: inherit; }
+  .form-input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+  .form-error { color: #dc2626; font-size: 12px; margin-top: 6px; }
+  .submit-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3); }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('form');
+  if (form && window.location.search.includes('modal=true')) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(form);
+      const formAction = form.getAttribute('action');
+      
+      fetch(formAction + '?modal=true', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => response.text())
+      .then(html => {
+        // Check if response contains form errors
+        if (html.includes('form-error') || html.includes('This field is required')) {
+          // Form has errors, reload the form in modal
+          const modalBody = document.querySelector('#addTransactionModal .modal-body');
+          if (modalBody) {
+            modalBody.innerHTML = html;
+            // Re-attach event listeners to new form
+            const newForm = modalBody.querySelector('form');
+            if (newForm) {
+              newForm.dispatchEvent(new Event('formLoaded'));
+            }
+          }
+        } else {
+          // Success - close modal and reload page
+          if (typeof closeModal !== 'undefined') {
+            closeModal('addTransactionModal');
+          }
+          setTimeout(() => location.reload(), 500);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+      });
+    });
+  }
+});
+</script>
+{% else %}
+<div style="padding: 20px; text-align: center;">
+  <p style="color: #6b7280; font-size: 16px;"><i class="fas fa-info-circle mr-2"></i>This page works best as a modal. Click "Add Transaction" from the navbar!</p>
+</div>
+{% endif %}

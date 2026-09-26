@@ -1,0 +1,76 @@
+{% if request.GET.modal %}
+<div class="recurring-list" style="padding: 20px;">
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-heading mr-2"></i>Title</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-coins mr-2"></i>Amount</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-tag mr-2"></i>Category</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-sync mr-2"></i>Frequency</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-calendar mr-2"></i>Start Date</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-toggle-on mr-2"></i>Status</th>
+        <th style="padding: 12px; text-align: left;"><i class="fas fa-cog mr-2"></i>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for recurring in recurring_expenses %}
+        <tr style="border-bottom: 1px solid #e5e7eb;">
+          <td style="padding: 12px;"><strong>{{ recurring.title }}</strong></td>
+          <td style="padding: 12px; color: #ef4444; font-weight: 600;">-₹{{ recurring.amount|floatformat:2 }}</td>
+          <td style="padding: 12px;">{{ recurring.category }}</td>
+          <td style="padding: 12px;">
+            <span style="background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+              {{ recurring.get_frequency_display }}
+            </span>
+          </td>
+          <td style="padding: 12px;">{{ recurring.start_date|date:"M d, Y" }}</td>
+          <td style="padding: 12px;">
+            {% if recurring.is_active %}
+              <span style="background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                <i class="fas fa-check-circle mr-1"></i>Active
+              </span>
+            {% else %}
+              <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                <i class="fas fa-times-circle mr-1"></i>Inactive
+              </span>
+            {% endif %}
+          </td>
+          <td style="padding: 12px;">
+            <button onclick="toggleRecurring({{ recurring.id }}, {{ recurring.is_active|lower }})" class="toggle-btn" style="background: {% if recurring.is_active %}#ef4444{% else %}#10b981{% endif %}; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-right: 5px;">
+              <i class="fas fa-{% if recurring.is_active %}pause{% else %}play{% endif %}"></i>
+            </button>
+            <button onclick="deleteRecurring({{ recurring.id }}, this)" class="delete-btn" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" style="padding: 30px; text-align: center; color: #6b7280;">
+            <i class="fas fa-inbox" style="font-size: 36px; color: #d1d5db; margin-bottom: 12px; display: block;"></i>
+            <p>No recurring expenses found. Add one to get started!</p>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
+  <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+    <button onclick="closeModal('recurringListModal'); setTimeout(() => openAddRecurringModal(event), 300);" style="padding: 8px 16px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 13px;">
+      <i class="fas fa-plus"></i> Add Recurring Expense
+    </button>
+  </div>
+</div>
+
+<style>
+  .toggle-btn:hover, .delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+</style>
+
+{% else %}
+<div style="padding: 20px; text-align: center;">
+  <p style="color: #6b7280; font-size: 16px;"><i class="fas fa-info-circle mr-2"></i>This page works best as a modal. Click "Recurring Expenses" from the navbar!</p>
+</div>
+{% endif %}
