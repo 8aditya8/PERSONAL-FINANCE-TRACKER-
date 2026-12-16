@@ -25,8 +25,7 @@ Keeping track of money shouldn't be complicated. This application was built to p
 ## 🤝 The Team & My Role
 This application was successfully developed as a collaborative group project. Working in a team environment allowed us to divide complex tasks and deliver a fully functional product.
 
-**My Specific Contributions:**
-> 💡 *[Replace this text with what you did! Example: "I was responsible for designing the database models and ensuring the backend logic seamlessly communicated with the frontend templates."]*
+
 
 ## 🚀 Quick Start Guide
 
